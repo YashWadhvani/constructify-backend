@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "Constructify Backend",
+    "description": "Postman collection for Constructify backend API deployed at https://constructify-backend.onrender.com. Use the signup/login endpoints to obtain a JWT and set the collection variable {{token}}. Authorization header format: Bearer {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://constructify-backend.onrender.com" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "General",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+          }
+        },
+        {
+          "name": "Root",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [""] }
+            }
+        },
+        {
+          "name": "Orders (Legacy Customer Model)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api", "orders"] }
+          }
+        },
+        {
+          "name": "Seed Dashboard Orders (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/seed-dashboard-orders", "host": ["{{baseUrl}}"], "path": ["api", "seed-dashboard-orders"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup",
+          "request": {
+            "method": "POST",
+            "header": [ {"key": "Content-Type", "value": "application/json"} ],
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"secret123\"\n}"},
+            "url": {"raw": "{{baseUrl}}/api/auth/signup", "host": ["{{baseUrl}}"], "path": ["api","auth","signup"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {"exec": [
+                "const json = pm.response.json();",
+                "if(json.token){ pm.collectionVariables.set('token', json.token); }"
+              ], "type": "text/javascript" }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [ {"key": "Content-Type", "value": "application/json"} ],
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"secret123\"\n}"},
+            "url": {"raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          },
+          "event": [
+            {"listen": "test", "script": {"exec": ["const json = pm.response.json();","if(json.token){ pm.collectionVariables.set('token', json.token); }"], "type": "text/javascript"}}
+          ]
+        },
+        {
+          "name": "Me (Profile)",
+          "request": {
+            "method": "GET",
+            "header": [ {"key": "Authorization", "value": "Bearer {{token}}"} ],
+            "url": {"raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api","auth","me"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [ {"key": "Authorization", "value": "Bearer {{token}}"} ],
+            "url": {"raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api","auth","logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Charts",
+      "item": [
+        {
+          "name": "Get Chart By Type",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {"raw": "{{baseUrl}}/api/charts/revenueExpenses", "host": ["{{baseUrl}}"], "path": ["api","charts","revenueExpenses"] }
+          }
+        },
+        {
+          "name": "Seed Charts Data",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {"raw": "{{baseUrl}}/api/charts/seed", "host": ["{{baseUrl}}"], "path": ["api","charts","seed"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Materials",
+      "item": [
+        {"name": "List Materials", "request": {"method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/materials", "host": ["{{baseUrl}}"], "path": ["api","materials"] } }},
+        {"name": "Create Material", "request": {"method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"name\": \"Cement\",\n  \"quantity\": 100,\n  \"unit\": \"bags\",\n  \"category\": \"Building Materials\"\n}"}, "url": {"raw": "{{baseUrl}}/api/materials", "host": ["{{baseUrl}}"], "path": ["api","materials"] } }},
+        {"name": "Update Material", "request": {"method": "PUT", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"quantity\": 150\n}"}, "url": {"raw": "{{baseUrl}}/api/materials/:id", "host": ["{{baseUrl}}"], "path": ["api","materials",":id"] } }},
+        {"name": "Delete Material", "request": {"method": "DELETE", "header": [], "url": {"raw": "{{baseUrl}}/api/materials/:id", "host": ["{{baseUrl}}"], "path": ["api","materials",":id"] } }}
+      ]
+    },
+    {
+      "name": "Dashboard Orders",
+      "item": [
+        {"name": "List Orders", "request": {"method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/dashboard-orders", "host": ["{{baseUrl}}"], "path": ["api","dashboard-orders"] } }},
+        {"name": "List Orders By Type", "request": {"method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/dashboard-orders/type/mine", "host": ["{{baseUrl}}"], "path": ["api","dashboard-orders","type","mine"] } }},
+        {"name": "Get Order By ID", "request": {"method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/dashboard-orders/:id", "host": ["{{baseUrl}}"], "path": ["api","dashboard-orders",":id"] } }},
+        {"name": "Create Order", "request": {"method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"id\": \"ORD-2001\",\n  \"type\": \"mine\",\n  \"pair\": \"Cement/UNITS\",\n  \"side\": \"Buy\",\n  \"quantity\": 50,\n  \"price\": 400\n}"}, "url": {"raw": "{{baseUrl}}/api/dashboard-orders", "host": ["{{baseUrl}}"], "path": ["api","dashboard-orders"] } }},
+        {"name": "Update Order Status", "request": {"method": "PUT", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"status\": \"completed\"\n}"}, "url": {"raw": "{{baseUrl}}/api/dashboard-orders/:id", "host": ["{{baseUrl}}"], "path": ["api","dashboard-orders",":id"] } }},
+        {"name": "Delete Order", "request": {"method": "DELETE", "header": [], "url": {"raw": "{{baseUrl}}/api/dashboard-orders/:id", "host": ["{{baseUrl}}"], "path": ["api","dashboard-orders",":id"] } }},
+        {"name": "Bulk Seed Orders", "request": {"method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"[\n  { \"id\": \"ORD-3001\", \"type\": \"mine\", \"pair\": \"Sand/TONS\", \"side\": \"Sell\", \"quantity\": 10, \"price\": 1100 }\n]"}, "url": {"raw": "{{baseUrl}}/api/dashboard-orders/bulk/seed", "host": ["{{baseUrl}}"], "path": ["api","dashboard-orders","bulk","seed"] } }}
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        {"name": "List Employees", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/employees", "host": ["{{baseUrl}}"], "path": ["api","employees"] } }},
+        {"name": "Create Employee", "request": {"method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"name\": \"John Doe\",\n  \"role\": \"Manager\"\n}"}, "url": {"raw": "{{baseUrl}}/api/employees", "host": ["{{baseUrl}}"], "path": ["api","employees"] } }},
+        {"name": "Update Employee", "request": {"method": "PUT", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"role\": \"Senior Manager\"\n}"}, "url": {"raw": "{{baseUrl}}/api/employees/:id", "host": ["{{baseUrl}}"], "path": ["api","employees",":id"] } }},
+        {"name": "Delete Employee", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/employees/:id", "host": ["{{baseUrl}}"], "path": ["api","employees",":id"] } }}
+      ]
+    },
+    {
+      "name": "Transportation",
+      "item": [
+        {"name": "List Drivers", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/transportation/drivers", "host": ["{{baseUrl}}"], "path": ["api","transportation","drivers"] } }},
+        {"name": "Create Driver", "request": {"method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"name\": \"Driver One\",\n  \"licenseNumber\": \"LIC123\"\n}"}, "url": {"raw": "{{baseUrl}}/api/transportation/drivers", "host": ["{{baseUrl}}"], "path": ["api","transportation","drivers"] } }},
+        {"name": "Update Driver", "request": {"method": "PUT", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"licenseNumber\": \"NEWLIC456\"\n}"}, "url": {"raw": "{{baseUrl}}/api/transportation/drivers/:id", "host": ["{{baseUrl}}"], "path": ["api","transportation","drivers",":id"] } }},
+        {"name": "Delete Driver", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/transportation/drivers/:id", "host": ["{{baseUrl}}"], "path": ["api","transportation","drivers",":id"] } }},
+        {"name": "List Vehicles", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/transportation/vehicles", "host": ["{{baseUrl}}"], "path": ["api","transportation","vehicles"] } }},
+        {"name": "Create Vehicle", "request": {"method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"registrationNumber\": \"REG123\",\n  \"type\": \"Truck\"\n}"}, "url": {"raw": "{{baseUrl}}/api/transportation/vehicles", "host": ["{{baseUrl}}"], "path": ["api","transportation","vehicles"] } }},
+        {"name": "Update Vehicle", "request": {"method": "PUT", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"type\": \"Heavy Truck\"\n}"}, "url": {"raw": "{{baseUrl}}/api/transportation/vehicles/:id", "host": ["{{baseUrl}}"], "path": ["api","transportation","vehicles",":id"] } }},
+        {"name": "Delete Vehicle", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/transportation/vehicles/:id", "host": ["{{baseUrl}}"], "path": ["api","transportation","vehicles",":id"] } }}
+      ]
+    },
+    {
+      "name": "Email (Auth Required)",
+      "item": [
+        {"name": "Send Bill Email", "request": {"method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"to\": \"customer@example.com\",\n  \"subject\": \"Invoice\",\n  \"billData\": { \"client\": \"Customer A\", \"amount\": 2500, \"status\": \"Pending\" },\n  \"pdfBuffer\": \"<base64-pdf-data>\"\n}"}, "url": {"raw": "{{baseUrl}}/api/email/send-bill", "host": ["{{baseUrl}}"], "path": ["api","email","send-bill"] } }},
+        {"name": "Test Email", "request": {"method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"to\": \"your-email@example.com\"\n}"}, "url": {"raw": "{{baseUrl}}/api/email/test", "host": ["{{baseUrl}}"], "path": ["api","email","test"] } }}
+      ]
+    },
+    {
+      "name": "Invoices",
+      "item": [
+        {"name": "List Invoices", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/invoices", "host": ["{{baseUrl}}"], "path": ["api","invoices"] } }},
+        {"name": "Create Invoice", "request": {"method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"customer\": \"Client A\",\n  \"amount\": 5000\n}"}, "url": {"raw": "{{baseUrl}}/api/invoices", "host": ["{{baseUrl}}"], "path": ["api","invoices"] } }},
+        {"name": "Update Invoice", "request": {"method": "PUT", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"amount\": 5500\n}"}, "url": {"raw": "{{baseUrl}}/api/invoices/:id", "host": ["{{baseUrl}}"], "path": ["api","invoices",":id"] } }},
+        {"name": "Delete Invoice", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/invoices/:id", "host": ["{{baseUrl}}"], "path": ["api","invoices",":id"] } }}
+      ]
+    }
+  ]
+}

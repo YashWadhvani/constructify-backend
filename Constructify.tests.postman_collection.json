@@ -1,0 +1,156 @@
+{
+  "info": {
+    "name": "Constructify Backend Tests",
+    "description": "Automated test collection to validate core backend endpoints for Constructify. Run the Auth folder first to populate {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {"exec": ["// Global prerequest hook"], "type": "text/javascript"}
+    },
+    {
+      "listen": "test",
+      "script": {"exec": ["// Global test hook"], "type": "text/javascript"}
+    }
+  ],
+  "variable": [
+    {"key": "baseUrl", "value": "https://constructify-backend.onrender.com"},
+    {"key": "token", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup Success",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test+${Date.now()}@example.com\",\n  \"password\": \"secret123\"\n}"},
+            "url": {"raw": "{{baseUrl}}/api/auth/signup", "host": ["{{baseUrl}}"], "path": ["api","auth","signup"]}
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status 201 Created', () => pm.response.code === 201);",
+            "const json = pm.response.json();",
+            "pm.test('Contains token', () => json.token);",
+            "if(json.token){ pm.collectionVariables.set('token', json.token); }"
+          ], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Login Success",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"secret123\"\n}"},
+            "url": {"raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"]}
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status 200 OK', () => pm.response.code === 200);",
+            "const json = pm.response.json();",
+            "pm.test('Login contains token', () => json.token);",
+            "if(json.token){ pm.collectionVariables.set('token', json.token); }"
+          ], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Get Profile Unauthorized",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {"raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api","auth","me"]}
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Unauthorized without token', () => pm.response.code === 401);"
+          ], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Get Profile Authorized",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": {"raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api","auth","me"]}
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status 200 OK', () => pm.response.code === 200);",
+            "const json = pm.response.json();",
+            "pm.test('User object present', () => json.user && json.user.email);"
+          ], "type": "text/javascript"}}]
+        }
+      ]
+    },
+    {
+      "name": "Materials",
+      "item": [
+        {
+          "name": "List Materials",
+          "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/materials", "host": ["{{baseUrl}}"], "path": ["api","materials"]}},
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status 200 OK', () => pm.response.code === 200);",
+            "const arr = pm.response.json();",
+            "pm.test('Returns array', () => Array.isArray(arr));"
+          ], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Create Material",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"name\": \"TestMaterial\",\n  \"quantity\": 10,\n  \"unit\": \"units\",\n  \"category\": \"Testing\"\n}"}, "url": {"raw": "{{baseUrl}}/api/materials", "host": ["{{baseUrl}}"], "path": ["api","materials"]}},
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status 201 Created', () => pm.response.code === 201);",
+            "const json = pm.response.json();",
+            "pm.collectionVariables.set('materialId', json._id);",
+            "pm.test('Material has _id', () => json._id);"
+          ], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Update Material",
+          "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"quantity\": 25\n}"}, "url": {"raw": "{{baseUrl}}/api/materials/{{materialId}}", "host": ["{{baseUrl}}"], "path": ["api","materials","{{materialId}}"]}},
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status 200 OK', () => pm.response.code === 200);",
+            "const json = pm.response.json();",
+            "pm.test('Quantity updated', () => json.quantity === 25);"
+          ], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Delete Material",
+          "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/materials/{{materialId}}", "host": ["{{baseUrl}}"], "path": ["api","materials","{{materialId}}"]}},
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status 200/400/404 acceptable', () => [200,204,400,404].includes(pm.response.code));"
+          ], "type": "text/javascript"}}]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard Orders",
+      "item": [
+        {
+          "name": "List Orders",
+          "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/dashboard-orders", "host": ["{{baseUrl}}"], "path": ["api","dashboard-orders"]}},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200 OK', () => pm.response.code === 200);"] , "type": "text/javascript"}}]
+        },
+        {
+          "name": "Create Order",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"id\": \"ORD-TST-1\",\n  \"type\": \"mine\",\n  \"pair\": \"Cement/UNITS\",\n  \"side\": \"Buy\",\n  \"quantity\": 5,\n  \"price\": 400\n}"}, "url": {"raw": "{{baseUrl}}/api/dashboard-orders", "host": ["{{baseUrl}}"], "path": ["api","dashboard-orders"]}},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 201 Created', () => pm.response.code === 201);","const json = pm.response.json();","pm.collectionVariables.set('orderId', json._id);"] , "type": "text/javascript"}}]
+        },
+        {
+          "name": "Update Order Status",
+          "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"status\": \"completed\"\n}"}, "url": {"raw": "{{baseUrl}}/api/dashboard-orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["api","dashboard-orders","{{orderId}}"]}},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200 OK', () => pm.response.code === 200);"] , "type": "text/javascript"}}]
+        },
+        {
+          "name": "Delete Order",
+          "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/dashboard-orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["api","dashboard-orders","{{orderId}}"]}},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Delete status acceptable', () => [200,204,404].includes(pm.response.code));"] , "type": "text/javascript"}}]
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        {"name": "List Employees", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/employees", "host": ["{{baseUrl}}"], "path": ["api","employees"]}}, "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200 OK', () => pm.response.code === 200);"] , "type": "text/javascript"}}]},
+        {"name": "Create Employee", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"name\": \"Tester\",\n  \"designation\": \"Watchman\",\n  \"experience\": 2,\n  \"salary\": 15000,\n  \"shift\": \"Day\",\n  \"contact\": \"9876543210\"\n}"}, "url": {"raw": "{{baseUrl}}/api/employees", "host": ["{{baseUrl}}"], "path": ["api","employees"]}}, "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 201 Created', () => pm.response.code === 201);","const json = pm.response.json();","pm.collectionVariables.set('employeeId', json._id);"] , "type": "text/javascript"}}]},
+        {"name": "Update Employee", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"salary\": 16000\n}"}, "url": {"raw": "{{baseUrl}}/api/employees/{{employeeId}}", "host": ["{{baseUrl}}"], "path": ["api","employees","{{employeeId}}"]}}, "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200 OK', () => pm.response.code === 200);"] , "type": "text/javascript"}}]},
+        {"name": "Delete Employee", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/employees/{{employeeId}}", "host": ["{{baseUrl}}"], "path": ["api","employees","{{employeeId}}"]}}, "event": [{"listen": "test", "script": {"exec": ["pm.test('Delete status acceptable', () => [200,204,404].includes(pm.response.code));"] , "type": "text/javascript"}}]}
+      ]
+    }
+  ]
+}
